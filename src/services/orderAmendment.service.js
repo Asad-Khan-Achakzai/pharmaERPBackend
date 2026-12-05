@@ -31,6 +31,7 @@ const financialService = require('./financial.service');
 const pdfService = require('./pdf.service');
 const logger = require('../utils/logger');
 const { buildSourceDeliverySnapshot } = require('../utils/sourceDeliverySnapshot.util');
+const { sourceIncludeFromDelivery } = require('../utils/companyTargetConfig');
 
 const AMENDABLE_STATUSES = [
   ORDER_STATUS.DELIVERED,
@@ -133,6 +134,7 @@ const buildLinePlan = async (session, companyId, order, itemsPayload, timeZone =
       distributorShare: snap.distributorShare,
       tpDelta,
       deliveryId: lastDelivery?._id || null,
+      sourceIncludeDiscountsInTargets: sourceIncludeFromDelivery(lastDelivery),
       creditAmount: snap.creditAmount,
       lineCost: snap.lineCost,
       totalProfit: snap.totalProfit,
@@ -319,6 +321,7 @@ const create = async (companyId, orderId, body, reqUser, timeZone = 'UTC', opts 
             distributorShare: l.distributorShare,
             tpDelta: l.tpDelta,
             deliveryId: l.deliveryId,
+            sourceIncludeDiscountsInTargets: l.sourceIncludeDiscountsInTargets,
             sourceDeliveryId: l.sourceDeliveryId || l.deliveryId || null,
             sourceDeliveredAt: l.sourceDeliveredAt || null,
             sourceDeliveryYm: l.sourceDeliveryYm || null,

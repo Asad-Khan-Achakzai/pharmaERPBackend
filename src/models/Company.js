@@ -63,6 +63,12 @@ const companySchema = new mongoose.Schema(
     /** Starting bank/cash position for implied cash balance (collections + settlements − outflows) */
     cashOpeningBalance: { type: Number, default: 0 },
     /**
+     * Employee target policy for NEW deliveries only.
+     * true (default, including missing legacy docs): gross TP × physical packs, bonus included, clinic % not subtracted.
+     * false: paid packs only, at pharmacy net after clinic %. Frozen onto each DeliveryRecord at post time.
+     */
+    includeDiscountsInTargets: { type: Boolean, default: true },
+    /**
      * Per-tenant feature flag (Phase 2B). When true, weekly plans require manager approval
      * before they go ACTIVE. New plans inherit this flag at creation; flipping it later
      * affects only future plans.

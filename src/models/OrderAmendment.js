@@ -31,7 +31,9 @@ const amendmentItemSchema = new mongoose.Schema(
     sourceDeliveredAt: { type: Date },
     /** Company-TZ YYYY-MM of sourceDeliveredAt at write time. */
     sourceDeliveryYm: { type: String },
-    sourceInvoiceNumber: { type: String }
+    sourceInvoiceNumber: { type: String },
+    /** Frozen from the source delivery's targetPolicy. Missing → fall back to that delivery, then enabled. */
+    sourceIncludeDiscountsInTargets: { type: Boolean }
   },
   { _id: false }
 );

@@ -13,6 +13,7 @@ const VisitLog = require('../models/VisitLog');
 const Distributor = require('../models/Distributor');
 const Pharmacy = require('../models/Pharmacy');
 const User = require('../models/User');
+const Company = require('../models/Company');
 const ApiError = require('../utils/ApiError');
 const { roundPKR } = require('../utils/currency');
 const { getNextSequenceNumber } = require('../utils/orderNumber');
@@ -37,6 +38,7 @@ const {
   assertOrderVisibleToUser
 } = require('../utils/orderScope.util');
 const { buildSourceDeliverySnapshot } = require('../utils/sourceDeliverySnapshot.util');
+const { includesDiscountsInTargetsLive, sourceIncludeFromDelivery } = require('../utils/companyTargetConfig');
 
 const resolveVisitLogRef = async (companyId, visitLogId, { doctorId, medicalRepId }) => {
   if (visitLogId == null || visitLogId === '') return null;
@@ -571,6 +573,9 @@ const deliver = async (companyId, orderId, body, reqUser, timeZone = 'UTC', opts
       throw new ApiError(400, 'Delivery man not found or inactive');
     }
 
+    const companyDoc = await Company.findById(companyId).select('includeDiscountsInTargets').session(session).lean();
+    const includeDiscountsInTargets = includesDiscountsInTargetsLive(companyDoc);
+
     const [delivery] = await DeliveryRecord.create(
       [
         {
@@ -594,7 +599,11 @@ const deliver = async (companyId, orderId, body, reqUser, timeZone = 'UTC', opts
           companyShareTotal,
           distributorCommissionPercent: commissionPctSnapshot,
           deliveredBy: deliveryUser._id,
-          deliveredAt: businessDate
+          deliveredAt: businessDate,
+          targetPolicy: {
+            includeDiscountsInTargets,
+            capturedAt: businessDate
+          }
         }
       ],
       { session, ordered: true }
@@ -785,6 +794,7 @@ const returnOrder = async (companyId, orderId, returnItems, reqUser, timeZone = 
         reason: rItem.reason || '',
         creditAmount: snap.creditAmount,
         tpAmount: lineTp,
+        sourceIncludeDiscountsInTargets: sourceIncludeFromDelivery(lastDelivery),
         ...sourceSnap
       });
       totalAmount += snap.creditAmount;

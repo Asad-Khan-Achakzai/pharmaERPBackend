@@ -45,8 +45,8 @@ const assertHasTarget = (salesTarget, packsTarget, productPacksTargets) => {
 };
 
 /**
- * Net packs per product for the target month: deliveries − returns − amendments
- * (same formula / window as MedRepTarget.achievedPacks via syncAchievedPacksForRepMonth).
+ * Net packs per product for the target month.
+ * Uses the same frozen-policy rollup as MedRepTarget.achievedPacks.
  * Merges saved per-product pack targets when a MedRepTarget row exists.
  */
 const packsBreakdownByProduct = async (companyId, medicalRepId, yyyyMm, timeZone) => {

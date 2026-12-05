@@ -105,6 +105,14 @@ const deliveryRecordSchema = new mongoose.Schema(
     distributorCommissionPercent: { type: Number },
     deliveredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     deliveredAt: { type: Date, default: Date.now },
+    /**
+     * Target math frozen at post time. Omitted on legacy rows → treat as includeDiscountsInTargets true.
+     * Never rewritten when the company flag changes.
+     */
+    targetPolicy: {
+      includeDiscountsInTargets: { type: Boolean },
+      capturedAt: { type: Date }
+    },
     pdfUrl: { type: String }
   },
   { timestamps: true }
